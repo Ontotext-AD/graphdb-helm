@@ -1,5 +1,23 @@
 # GraphDB Helm Chart Upgrade Guide
 
+## From 12.x to 13
+
+The container image for GraphDB 12.0.0 changes the default paths for data, logs, configurations, and imports.
+Existing volume claim templates will be reused, and new ones will be created. The following table summarizes the
+changes and list actions needed to be performed.
+
+| Old Path | New Path | Existing Volume | Volume |
+|---|---|---|---|
+|/opt/graphdb/home/conf|/usr/share/graphdb/conf|no|`emptyDir`|
+|/opt/graphdb/home/logs|/var/log/graphdb|no|`logs.volumeClaimTemplate`|
+|/opt/graphdb/home/data|/var/lib/graphdb/data|yes|`persistence.volumeClaimTemplate`|
+|/opt/graphdb/home/work|/var/lib/graphdb/work|yes|`persistence.volumeClaimTemplate`|
+|/opt/graphdb/home/graphdb-import|/var/lib/graphdb/imports|yes|`import.existingVolumeClaim`|
+|/opt/graphdb/backups|/var/lib/graphdb/backup|yes|`backup.local.existingPVC`|
+
+The `persistence.volumeClaimTemplate` is now used **only** for data and work directories. Logs have a separate PVC,
+configured by `logs.volumeClaimTemplate`. `logs` directory under the persistence volume can be deleted.
+
 ## From 11.x to 12
 
 This major version has no particular breaking changes. Nevertheless, it is highly recommended to perform a backup before upgrading existing

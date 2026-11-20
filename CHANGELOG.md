@@ -1,5 +1,17 @@
 # GraphDB Helm chart release notes
 
+## Version 13.0.0
+
+### New
+
+- Added configuration for the volume containing the log files:
+  - `logs.enabled`: if `false`, an `emptyDir` is used. `true` by default.
+  - `logs.volumeClaimTemplate` defines the name and spec for a `volumeClaimTemplate`.
+
+### Updated
+
+- Update volume mounts to reflect new default container paths
+
 ## Version 12.7.0
 
 ### New

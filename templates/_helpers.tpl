@@ -118,47 +118,6 @@ Checks for potential issues and prints warning messages.
 {{- end -}}
 
 {{/*
-Converts custom users YAML to a pretty JSON for insertion in users.js
-*/}}
-{{- define "grahdb.security.extra-users.json" -}}
-  {{- if .Values.security.initialUsers.users -}}
-    {{- range $user, $data := .Values.security.initialUsers.users -}}
-      {{- printf "%s: %s," ($user | quote) ($data | mustToPrettyJson) | nindent 0 -}}
-    {{- end -}}
-  {{- end -}}
-{{- end -}}
-
-{{- define "graphdb.security.appendBcryptPrefix" -}}
-  {{- if not (hasPrefix "{bcrypt}" .) -}}
-    {{- printf "{bcrypt}%s" . -}}
-  {{- else -}}
-    {{- print . -}}
-  {{- end }}
-{{- end -}}
-
-{{/*
-Calculate the administrator's bcrypt-hashed password
-*/}}
-{{- define "graphdb.security.admin.passwordHash" -}}
-  {{/* Fallback to the old property initialPassword */}}
-  {{- with .Values.security.admin.initialPasswordHash -}}
-    {{- print (include "graphdb.security.appendBcryptPrefix" .) -}}
-  {{- end -}}
-{{- end -}}
-
-{{/*
-Calculate the provisoner's bcrypt-hashed password
-*/}}
-{{- define "graphdb.security.provisioner.passwordHash" -}}
-  {{- if .Values.security.provisioner.initialPasswordHash -}}
-    {{- print (include "graphdb.security.appendBcryptPrefix" .Values.security.provisioner.initialPasswordHash) -}}
-  {{- else -}}
-    {{- $brypt := htpasswd .Values.security.provisioner.username .Values.security.provisioner.password | trimPrefix (printf "%s:" .Values.security.provisioner.username) -}}
-    {{- print (include "graphdb.security.appendBcryptPrefix" $brypt) -}}
-  {{- end }}
-{{- end -}}
-
-{{/*
 Calculates the correct probe scheme based on TLS settings.
 */}}
 {{- define "graphdb.renderProbe" -}}

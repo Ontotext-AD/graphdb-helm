@@ -345,55 +345,44 @@ configuration:
 security:
   # Toggles the security in GraphDB.
   #
-  # This setting controls the initial setup of the security and the provisioning of the default initial users.js and settings.js files from this chart.
+  # This setting controls the initial setup of the security and the provisioning of the default initial-accounts.trig file from this chart.
   # If the security has been enabled after the initial start, changing this flag won't provision anything in order to protect from overriding changes.
+  #
+  # The chart will also generate passwords for the admin and provisioner users and store them as secrets. These secrets
+  # are generated only once during install and only if existingSecret is not provided for the provisioner user or the
+  # initial-accounts.trig file. If any of these is set, the provisioner.existingSecret must contain a basic authentication
+  # token of an existing user with sufficient permissions.
+  #
   # This setting also controls the authentication in the cluster provisioning jobs.
   # Ref: https://graphdb.ontotext.com/documentation/11.5/enabling-security.html
   enabled: false
 
-  # Administrator user with ROLE_ADMIN authority.
-  # Provisioned as part of the default initial users.js if no custom Secret has been provided, see files/config/users.js
-  admin:
-    # Define an initial password for the administrator user.
-    # If the password is not specified, it will use the default one for GraphDB, which is "root"
-    # Important: This value must be a bcrypt encrypted hash, not a plaintext string.
-    # The format is "{bcrypt}<the-encrypted-hash>" or just "<the-encrypted-hash>"
-    initialPasswordHash: ""
-
   # Provisioning user with ROLE_ADMIN authority
-  # Provisioned as part of the default initial users.js if no custom Secret has been provided, see files/config/users.js
+  # Provisioned as part of the default initial-accounts.trig if no custom Secret has been provided, see files/config/initial-accounts.trig.tpl
   # If the security is enabled, it's mandatory to have a provisioning user, so the cluster provisioning jobs can work properly.
   provisioner:
-    # Define an initial password for the provisioner user as a bcrypt hash.
-    # If the password is not specified, it will use the default one specified in the provisioner.password.
-    # Important: This value must be a bcrypt encrypted hash, not a plaintext string.
-    # The format is "{bcrypt}<the-encrypted-hash>" or just "<the-encrypted-hash>"
-    # Important: During the initial provisioning, this must match the password provided in provisioner.password,
-    # otherwise the automation scripts will fail.
-    initialPasswordHash: ""
-    # The following user will be created in the default initial users.js and used in the cluster provisioning.
-    # Note: The user is created regardless of if the existingSecret is provided or not.
+    # The following user will be created in the default initial-accounts.trig and used in the cluster provisioning.
+    # Note: The user is not created if existingSecret is provided.
     username: provisioner
-    password: iHaveSuperpowers
-    # Reference to Secret with a basic authentication token of an existing user to use for provisioning tasks instead of the default user in the initial
-    # user.js that is created using the plaintext username and password configurations from above.
-    # Note that the user must already exist in GraphDB for this to work properly.
+    # Reference to Secret with a basic authentication token of an existing user to use for provisioning tasks instead of
+    # the default user in the initial-accounts.trig
+    # Note: The user must already exist in GraphDB for this to work properly.
     existingSecret: ""
     # Key in the existing Secret holding the authentication token.
     tokenKey: GRAPHDB_AUTH_TOKEN
 
   # Initial users to provision to GraphDB before starting for the first time.
-  # Note: If the security has already been enabled and is not the initial provisioning, this won't be applied unless
-  # .Values.security.overrideUsers is enabled.
+  # Note: If the security has already been enabled and is not the initial provisioning, this won't be applied.
   #
-  # There are three cases to be aware of:
-  # - By default, no users.js configuration is provisioned initially, so GraphDB will initialize its default one.
-  # - If the security is enabled, a default initial users.js will be provided to GraphDB, see files/config/users.js
-  # - If a custom existing users.js is provided, it will be used no matter if the security is enabled or not.
+  # There are two cases to be aware of:
+  # - If the security is enabled, a default initial-accounts.trig will be provided to GraphDB, see files/config/initial-accounts.trig.tpl
+  # - If a custom existing initial-accounts.trig is provided, it will be used.
   initialUsers:
-    # Additional users to insert in the default users.js (see files/config/users.js) when the security is enabled for the first time.
-    # Check the default user.js syntax for details.
-    # Note that this won't be applied if you provide a custom Secret object with user.js via existingSecret below.
+    # Additional users to insert in the default initial-accounts.trig (see files/config/initial-accounts.trig.tpl) when the security is enabled for the first time.
+    # Check the default initial-accounts.trig syntax for details.
+    #
+    # Note: This won't be applied if you provide a custom Secret object with initial-accounts.trig via existingSecret below.
+    # Note: The chart will override admin user, as well as the user defined by security.provisioner.username.
     #
     # Example:
     # users:
@@ -402,17 +391,12 @@ security:
     #     password: {bcrypt}xxxxxx
     #     grantedAuthorities: [ROLE_USER]
     users: {}
-    # Existing initial users.js to provision to GraphDB. Overrides any users configured in users above.
+    # Existing initial-accounts.trig to provision to GraphDB. Overrides any users configured in users above.
     # Note that this is provisioned just once and any updates on the Secret won't be re-applied on consecutive upgrades.
     # The value is processed as a Helm template.
     existingSecret: ""
-    # Key in the Secret object mapping to users.js
-    secretKey: users.js
-
-  # If enabled, the init container that provisions the initial users will always provision them from the Secret before GraphDB starts.
-  # This means any users that were created through the REST API or the Workbench will be lost.
-  # Use this only if you want the users Secret to be your source of truth.
-  overrideUsers: false
+    # Key in the Secret object mapping to initial-accounts.trig
+    secretKey: initial-accounts.trig
 
   # Security configurations for the various automation Jobs that run as part of the GraphDB chart release.
   jobs:

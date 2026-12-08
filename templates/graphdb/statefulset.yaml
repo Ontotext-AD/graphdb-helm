@@ -144,11 +144,6 @@ spec:
             secretName: {{ tpl .Values.license.existingSecret . }}
             optional: {{ .Values.license.optional }}
         {{- end }}
-        {{- if or .Values.security.enabled .Values.configuration.initialSettings.existingConfigmap }}
-        - name: graphdb-initial-settings-config
-          configMap:
-            name: {{ (tpl .Values.configuration.initialSettings.existingConfigmap .) | default (include "graphdb.fullname.configmap.initial-settings" .) }}
-        {{- end }}
         {{- if or .Values.security.enabled .Values.security.initialUsers.existingSecret }}
         - name: graphdb-initial-users-config
           secret:
@@ -381,8 +376,6 @@ spec:
               value: {{ .Values.containerPorts.http | quote }}
             - name: GRAPHDB_RPC_PORT
               value: {{ .Values.containerPorts.rpc | quote }}
-            - name: OVERRIDE_USERS
-              value: {{ .Values.security.overrideUsers | quote }}
             {{- if .Values.cluster.token.existingSecret }}
             - name: GRAPHDB_CLUSTER_SECRET
               valueFrom:
@@ -413,16 +406,6 @@ spec:
             - name: graphdb-extra-secret-properties
               mountPath: /tmp/graphdb/graphdb-extra-secret.properties
               subPath: {{ .Values.configuration.extraProperties.secretKey }}
-            {{- end }}
-            {{- if or .Values.security.enabled .Values.configuration.initialSettings.existingConfigmap }}
-            - name: graphdb-initial-settings-config
-              mountPath: /tmp/graphdb/settings.js
-              subPath: {{ .Values.configuration.initialSettings.configmapKey }}
-            {{- end }}
-            {{- if or .Values.security.enabled .Values.security.initialUsers.existingSecret }}
-            - name: graphdb-initial-users-config
-              mountPath: /tmp/graphdb/users.js
-              subPath: {{ .Values.security.initialUsers.secretKey }}
             {{- end }}
             {{- if or (eq .Values.configuration.encryption.type "file" ) (eq .Values.configuration.encryption.type "pkcs12") }}
             - name: graphdb-encryption-master-key
@@ -476,19 +459,6 @@ spec:
                 echo "##### Overrides from extra secret properties #####" >> /config/graphdb.properties
                 cat /tmp/graphdb/graphdb-extra-secret.properties >> /config/graphdb.properties
                 echo "" >> /config/graphdb.properties
-              fi
-
-              if [[ ! -f /var/lib/graphdb/work/workbench/settings.js && ! -f /var/lib/graphdb/data/users.js && -f /tmp/graphdb/users.js ]]; then
-                echo "Provisioning users with users.js file..."
-                cp /tmp/graphdb/users.js /var/lib/graphdb/data/users.js
-              elif [[ -f /tmp/graphdb/users.js && "${OVERRIDE_USERS}" == "true" ]]; then
-                echo "Overriding users with users.js file..."
-                cp /tmp/graphdb/users.js /var/lib/graphdb/data/users.js
-              fi
-
-              if [[ ! -f /var/lib/graphdb/work/workbench/settings.js && ! -f /var/lib/graphdb/data/settings.js && -f /tmp/graphdb/settings.js ]]; then
-                echo "Provisioning settings with settings.js file..."
-                cp /tmp/graphdb/settings.js /var/lib/graphdb/data/settings.js
               fi
 
               ENC_TYPE=${GRAPHDB_DATA_ENCRYPTION_TYPE:-""}
@@ -553,6 +523,12 @@ spec:
               mountPath: /usr/share/graphdb/conf/graphdb.properties
               subPath: graphdb.properties
               readOnly: true
+            {{- if or .Values.security.enabled .Values.security.initialUsers.existingSecret }}
+            - name: graphdb-initial-users-config
+              mountPath: /usr/share/graphdb/conf/accounts/initial-accounts.trig
+              subPath: {{ .Values.security.initialUsers.secretKey }}
+              readOnly: true
+            {{- end }}
             - name: {{ .Values.persistence.volumeClaimTemplate.name }}
               mountPath: /var/lib/graphdb
             - name: {{ .Values.logs.volumeClaimTemplate.name }}

@@ -141,7 +141,7 @@ Calculate the administrator's bcrypt-hashed password
 */}}
 {{- define "graphdb.security.admin.passwordHash" -}}
   {{/* Fallback to the old property initialPassword */}}
-  {{- with (coalesce .Values.security.admin.initialPassword .Values.security.admin.initialPasswordHash) -}}
+  {{- with .Values.security.admin.initialPasswordHash -}}
     {{- print (include "graphdb.security.appendBcryptPrefix" .) -}}
   {{- end -}}
 {{- end -}}
@@ -150,9 +150,8 @@ Calculate the administrator's bcrypt-hashed password
 Calculate the provisoner's bcrypt-hashed password
 */}}
 {{- define "graphdb.security.provisioner.passwordHash" -}}
-  {{- $passwordHash := coalesce .Values.security.provisioner.passwordHash .Values.security.provisioner.initialPasswordHash -}}
-  {{- if $passwordHash -}}
-    {{- print (include "graphdb.security.appendBcryptPrefix" $passwordHash) -}}
+  {{- if .Values.security.provisioner.initialPasswordHash -}}
+    {{- print (include "graphdb.security.appendBcryptPrefix" .Values.security.provisioner.initialPasswordHash) -}}
   {{- else -}}
     {{- $brypt := htpasswd .Values.security.provisioner.username .Values.security.provisioner.password | trimPrefix (printf "%s:" .Values.security.provisioner.username) -}}
     {{- print (include "graphdb.security.appendBcryptPrefix" $brypt) -}}

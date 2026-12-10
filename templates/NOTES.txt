@@ -17,6 +17,12 @@ GraphDB cluster: disabled
 GraphDB backup schedule: {{ .Values.backup.enabled | ternary .Values.backup.type "disabled" }}
 GraphDB workbench: {{ include "graphdb.external-url" . }}
 
+{{ if and .Values.security.enabled .Release.IsInstall (not .Values.security.initialUsers.existingSecret) (not .Values.security.provisioner.existingSecret) -}}
+To retrieve the initial admin password, run:
+  kubectl --namespace {{ include "graphdb.namespace" . }} get secret {{ include "graphdb.fullname.secret.initial-admin-password" . }} -o jsonpath='{.data.admin}' | base64 -d; echo
+
+{{ end -}}
+
 ** Please be patient while the chart is being deployed and services are available **
 You can check their status with kubectl --namespace {{ include "graphdb.namespace" . }} get pods
 

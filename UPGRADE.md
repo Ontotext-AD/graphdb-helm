@@ -2,6 +2,8 @@
 
 ## From 12.x to 13
 
+### Volumes and mount paths
+
 The container image for GraphDB 12.0.0 changes the default paths for data, logs, configurations, and imports.
 Existing volume claim templates will be reused, and new ones will be created. The following table summarizes the
 changes and list actions needed to be performed.
@@ -17,6 +19,24 @@ changes and list actions needed to be performed.
 
 The `persistence.volumeClaimTemplate` is now used **only** for data and work directories. Logs have a separate PVC,
 configured by `logs.volumeClaimTemplate`. `logs` directory under the persistence volume can be deleted.
+
+### Provisioner password
+
+NOTE: This applies only if you use the `local` user database.
+
+In order for the bootstrap, backup, and cluster scale up/down jobs to work, they need the `provisioner` user's credentials.
+When GraphDB starts, it will migrate the legacy `users.js` file to the new `system` repository, so the users will be
+present in the instance, but they will not be known to the `jobs`.
+
+In order to make them available to the jobs, create a secret, e.g., `graphdb-provisioner-password` with a key
+`GRAPHDB_AUTH_TOKEN` (configurable using `security.provisioner.tokenKey`). The value of this key needs to be the
+`base64` encoded value of the provisioner username and password, separated by a colon (`:`). For example,
+if the configured provisioner username (controlled by `security.provisioner.username`) is `automation` and the password
+is `123456`, the values should be `base64("automation:123456")`, or `YXV0b21hdGlvbjoxMjM0NTY=`.
+Note that Kubernetes secrets are also base64 encoded, and this value needs to be once again base64 encoded.
+
+After creating the secret, configure the jobs to used by setting `security.provisioner.existingSecret`, to the name of
+the secret that you created.
 
 ## From 11.x to 12
 

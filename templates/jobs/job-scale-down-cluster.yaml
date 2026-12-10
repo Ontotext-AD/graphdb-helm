@@ -84,7 +84,7 @@ spec:
             - name: GRAPHDB_AUTH_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: {{ (tpl .Values.security.provisioner.existingSecret .) | default (include "graphdb.fullname.secret.provisioning-user" .) }}
+                  name: {{ (tpl .Values.security.provisioner.existingSecret .) | default (include "graphdb.fullname.secret.initial-provisioner-password" .) }}
                   key: {{ .Values.security.provisioner.tokenKey }}
             {{- if .Values.security.jobs.oauth2.enabled }}
             - name: OAUTH2_CLIENT_ID

@@ -14,12 +14,16 @@ Helper functions for labels related to GraphDB resources
   {{- printf "%s-%s" (include "graphdb.fullname" .) "properties" -}}
 {{- end -}}
 
-{{- define "graphdb.fullname.configmap.initial-settings" -}}
-  {{- printf "%s-%s" (include "graphdb.fullname" .) "initial-settings" -}}
-{{- end -}}
-
 {{- define "graphdb.fullname.secret.initial-users" -}}
   {{- printf "%s-%s" (include "graphdb.fullname" .) "initial-users" -}}
+{{- end -}}
+
+{{- define "graphdb.fullname.secret.initial-admin-password" -}}
+  {{- printf "%s-%s" (include "graphdb.fullname" .) "initial-admin-password" -}}
+{{- end -}}
+
+{{- define "graphdb.fullname.secret.initial-provisioner-password" -}}
+  {{- printf "%s-%s" (include "graphdb.fullname" .) "initial-provisioner-password" -}}
 {{- end -}}
 
 {{- define "graphdb.fullname.service.headless" -}}
